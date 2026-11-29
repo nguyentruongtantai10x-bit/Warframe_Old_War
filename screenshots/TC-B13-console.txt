@@ -1,0 +1,4 @@
+Total messages: 2 (Errors: 2, Warnings: 0)
+
+[ERROR] Access to fetch at 'http://localhost:5080/api/auth/login' from origin 'http://127.0.0.1:3000' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource. @ http://127.0.0.1:3000/dang-nhap:1
+[ERROR] Failed to load resource: net::ERR_FAILED @ http://localhost:5080/api/auth/login:1

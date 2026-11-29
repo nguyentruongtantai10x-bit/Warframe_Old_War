@@ -80,6 +80,7 @@ The whole game is built at runtime from one scene object (`GameBootstrap`), so n
 - Enemies spawn across the full width (12 to 43 units from center) and walk toward the player.
 - Mission objective: clear 3 waves.
 - Backend Lab 5: `GET /api/characters`, `DELETE /api/characters/{id}`, CORS cho web Next.js riêng (`feGame`) — tách bạch Back-End/Front-End.
+- Frontend Lab 6: `fegame/` riêng cạnh `GameApi`, 4 trang `/`, `/dang-nhap`, `/tai-khoan`, `/nguon-anh`, `lib/api.js`, 6 unit test.
 
 ### Phase 5 — Characters and UI: COMPLETE
 - Character selection screen with stats, weapon and ability names.

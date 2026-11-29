@@ -106,6 +106,30 @@ PASS TC-CORS preflight (204)
 
 No new migration: schema unchanged. CORS policy `fe` allows only `http://localhost:3000` and runs before authentication.
 
+## Lab 6 frontend tests (browser thật)
+
+Chạy web bằng `npm run start -H 0.0.0.0`, API `localhost:5080`, Playwright trên Chrome.
+
+| Ca | Kết quả | Bằng chứng |
+|---|---|---|
+| TC-B01 | PASS | `scrollW=375 <= innerW=390`, 3 thẻ xếp 1 cột, `missingAlt=0` |
+| TC-B02 | PASS | thông báo xanh `Đã tạo tài khoản ...` |
+| TC-B03 | PASS | thông báo đỏ `Tên đăng nhập đã tồn tại` |
+| TC-B04 | PASS | ở lại `/dang-nhap`, lỗi `Sai tên đăng nhập hoặc mật khẩu` |
+| TC-B05 | PASS | sang `/tai-khoan`, thấy `Chưa có nhân vật nào` |
+| TC-B06 | PASS | 3 dòng `level=1 hp=100`, đúng 3 Warframe |
+| TC-B07 | PASS | input invalid, `fetchCount=0`, bảng vẫn 3 dòng |
+| TC-B08 | PASS | Hủy: 3 dòng; OK: 2 dòng; F5: vẫn 2 dòng |
+| TC-B09 | PASS | token sửa thành `bad-token` → `/dang-nhap`, `token=null` |
+| TC-B10 | PASS | tắt BE → câu lỗi + nút Thử lại; bật lại → 2 dòng |
+| TC-B11 | PASS | gõ thẳng `/tai-khoan` khi chưa login → `/dang-nhap` |
+| TC-B12 | PASS | logout → `/`; mở lại `/tai-khoan` → `/dang-nhap` |
+| TC-B13 | PASS | Console: `blocked by CORS policy` với origin `http://127.0.0.1:3000` |
+
+`npm test` 6/6, `npm run lint` sạch, `npm run build` thành công.
+
+Đã chụp đủ ảnh `TC-A01`–`TC-A07`, `TC-B01`–`TC-B13` trong `screenshots/`, kèm `DB-before.png` / `DB-after.png` (bảng `Characters` trước/sau xóa, render từ MySQL). Ảnh DB là bảng HTML từ truy vấn thật, không phải ảnh chụp Workbench.
+
 ## Unity Login Scene (added after ASM1 API)
 
 Batch-mode Play Mode test `Assets/_Project/Editor/LoginSmokeTest.cs` against the running API:

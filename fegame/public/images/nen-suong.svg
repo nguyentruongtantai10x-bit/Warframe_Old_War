@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Thực thể cơ khí khổng lồ với mắt xanh giữa chiến trường">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#080b0f"/>
+      <stop offset="0.55" stop-color="#18212a"/>
+      <stop offset="1" stop-color="#080b0f"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4de6ff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#4de6ff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#4de6ff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <g fill="#0a0e12">
+    <path d="M620 900V200l90-90 90 90v700z"/>
+    <path d="M820 900V280l70-70 70 70v620z"/>
+    <path d="M980 900V360l120-120 120 120v540z"/>
+    <path d="M1220 900V460l90-90 90 90v440z"/>
+  </g>
+  <g fill="#4de6ff" opacity="0.85">
+    <rect x="770" y="250" width="26" height="10"/>
+    <rect x="900" y="330" width="20" height="8"/>
+    <rect x="1110" y="420" width="18" height="7"/>
+  </g>
+  <g stroke="#c9a24a" stroke-width="2" opacity="0.5" fill="none">
+    <path d="M580 900V320M1080 900V520M1320 900V560"/>
+    <path d="M520 760h560M900 820h520"/>
+  </g>
+  <rect x="0" y="620" width="1600" height="60" fill="url(#beam)" opacity="0.7"/>
+  <g fill="#e8f4f6" opacity="0.18">
+    <circle cx="300" cy="220" r="3"/><circle cx="380" cy="410" r="2"/>
+    <circle cx="1320" cy="260" r="3"/><circle cx="1460" cy="520" r="2"/>
+    <circle cx="220" cy="640" r="2"/><circle cx="1180" cy="700" r="3"/>
+  </g>
+  <g stroke="#8aa0a8" stroke-width="1" opacity="0.35">
+    <path d="M120 120h280M120 760h340M1240 820h260"/>
+  </g>
+</svg>

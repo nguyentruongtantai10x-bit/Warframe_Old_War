@@ -10,6 +10,8 @@ Repo: `D:\DLhoc\unity\Warframe_Old_War`, branch `main`, 0 tracked files before t
 - `Assets/Settings`, `Packages`, `ProjectSettings` (build settings list Login then MainGame).
 - `GameApi/` source, `Migrations/`, `appsettings.json`, `tests/smoke.ps1`, `README.md`.
 - `start_api.bat` (launcher 1-click, nằm ở root).
+- `fegame/` — FE Next.js riêng. Nộp bài bỏ `node_modules`, `.next`, `.env.local`; giữ `.env.example`.
+- `screenshots/` — ảnh chụp `TC-A01`–`TC-B13` + `DB-before/after`.
 - `TEST_REPORT.md`, `DEVELOPMENT_PROGRESS.md`, `GIT_UPLOAD_CHECKLIST.md`, `docs/superpowers/...`.
 
 ## Ignored by `.gitignore`

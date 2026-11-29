@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Kiếm năng lượng Excalibur Prime">
+  <rect width="400" height="400" fill="none"/>
+  <path d="M200 30 250 110 230 300 170 300 150 110z" fill="#18212a" stroke="#c9a24a" stroke-width="5"/>
+  <path d="M200 50 228 120 214 285 186 285 172 120z" fill="#4de6ff" opacity="0.85"/>
+  <path d="M120 300h160" stroke="#c9a24a" stroke-width="12"/>
+  <path d="M190 312h20v58h-20z" fill="#c9a24a"/>
+  <circle cx="200" cy="150" r="9" fill="#e8f4f6"/>
+</svg>

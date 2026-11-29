@@ -1,0 +1,19 @@
+:root {
+  --ink: #080b0f;
+  --surface: #111820;
+  --panel: #18212a;
+  --brass: #c9a24a;
+  --brass-dim: #8a6f3c;
+  --cyan: #4de6ff;
+  --bone: #e8f4f6;
+  --ash: #8aa0a8;
+  --rust: #c25c47;
+
+  --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+  --font-body: var(--font-barlow), Arial, sans-serif;
+
+  --max-width: 1180px;
+  --gutter: clamp(20px, 5vw, 72px);
+  --section-space: clamp(64px, 9vw, 128px);
+  --hairline: 1px solid rgba(199, 161, 90, 0.28);
+}

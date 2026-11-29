@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" role="img" aria-label="Đấu trường sci-fi">
+  <rect width="1200" height="750" fill="#111820"/>
+  <g stroke="#c9a24a" stroke-width="2" opacity="0.45" fill="none">
+    <path d="M100 640h1000M100 680h1000M180 640v40M1020 640v40"/>
+  </g>
+  <g fill="#0a0e12">
+    <path d="M250 640V420h120V340h60v80h120v220z"/>
+    <path d="M760 640V360h180v280z"/>
+    <path d="M500 640V460h80V400h40v60h80v180z"/>
+  </g>
+  <g stroke="#4de6ff" stroke-width="3" opacity="0.7">
+    <path d="M310 420h120M310 470h120M790 400h120M540 460h80"/>
+  </g>
+  <g fill="#4de6ff" opacity="0.5">
+    <rect x="360" y="520" width="10" height="40"/>
+    <rect x="850" y="480" width="10" height="60"/>
+  </g>
+</svg>

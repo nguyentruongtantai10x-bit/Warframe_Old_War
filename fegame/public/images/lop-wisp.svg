@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Năng lượng Wisp Prime">
+  <rect width="400" height="400" fill="none"/>
+  <circle cx="200" cy="190" r="90" fill="#18212a" stroke="#c9a24a" stroke-width="4"/>
+  <circle cx="200" cy="190" r="58" fill="none" stroke="#4de6ff" stroke-width="4"/>
+  <path d="M200 60v260M70 190h260" stroke="#4de6ff" stroke-width="2" opacity="0.6"/>
+  <path d="M120 250c40 90 120 90 160 0" fill="none" stroke="#c9a24a" stroke-width="6"/>
+  <circle cx="200" cy="190" r="18" fill="#4de6ff"/>
+</svg>

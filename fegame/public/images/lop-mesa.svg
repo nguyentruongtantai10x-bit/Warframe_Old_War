@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Hai súng Regulators của Mesa Prime">
+  <rect width="400" height="400" fill="none"/>
+  <g fill="#18212a" stroke="#c9a24a" stroke-width="4">
+    <rect x="60" y="150" width="180" height="34" rx="4"/>
+    <rect x="160" y="216" width="180" height="34" rx="4"/>
+  </g>
+  <g fill="#4de6ff">
+    <rect x="230" y="158" width="24" height="18"/>
+    <rect x="150" y="224" width="24" height="18"/>
+  </g>
+  <path d="M100 184v60h40M300 250v-60h-40" fill="none" stroke="#c9a24a" stroke-width="8"/>
+  <circle cx="200" cy="200" r="28" fill="none" stroke="#4de6ff" stroke-width="3" opacity="0.8"/>
+</svg>

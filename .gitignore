@@ -36,4 +36,5 @@ GameApi/.sdd/
 
 # Local scratch / verification artifacts
 /.superpowers/
+/.playwright-mcp/
 *.log

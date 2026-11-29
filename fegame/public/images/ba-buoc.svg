@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" role="img" aria-label="Ba bước đăng ký đăng nhập tạo nhân vật">
+  <rect width="1200" height="420" fill="#1b2124"/>
+  <path d="M210 210h780" stroke="#8a6f3c" stroke-width="3"/>
+  <g fill="#0e1113" stroke="#c7a15a" stroke-width="4">
+    <circle cx="210" cy="210" r="62"/>
+    <circle cx="600" cy="210" r="62"/>
+    <circle cx="990" cy="210" r="62"/>
+  </g>
+  <g fill="#c7a15a" font-family="Arial" font-size="46" text-anchor="middle">
+    <text x="210" y="228">1</text>
+    <text x="600" y="228">2</text>
+    <text x="990" y="228">3</text>
+  </g>
+  <g fill="#e8e2d4" font-family="Arial" font-size="30" text-anchor="middle">
+    <text x="210" y="330">Đăng ký</text>
+    <text x="600" y="330">Đăng nhập</text>
+    <text x="990" y="330">Tạo nhân vật</text>
+  </g>
+</svg>
