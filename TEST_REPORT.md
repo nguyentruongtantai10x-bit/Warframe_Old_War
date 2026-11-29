@@ -19,7 +19,9 @@ Test harness: `Assets/_Project/Editor/SmokeTest.cs`.
 [SMOKE] scene_loaded=true bootstrap_found=True
 [SMOKE] gm=True state=CharacterSelect canvas=True eventSystem=True shader=sprite_ok
 [SMOKE] arena floor_width=110 high_platform_y=4.2 spawn_x=-29.21..36.87
-[SMOKE] melee_slash enemy_hp_before=70 after=36 projectiles=0
+[SMOKE] melee_slash enemy_hp_before=70 after=36
+[SMOKE] shoot projectiles_before=0 after=1
+[SMOKE] frame_art=True sprite=True
 [SMOKE] anim leg_found=True leg_moved=True
 [SMOKE] radial_blind enemy_hp_after=0 kills=1 energy=110
 [SMOKE] exalted_blade kills=2 cd2=8

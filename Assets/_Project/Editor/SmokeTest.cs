@@ -62,6 +62,9 @@ public static class SmokeTest
             stage = 2;
             if (gm == null || gm.Player == null) { Debug.Log("[SMOKE] FAIL setup player=" + (gm != null && gm.Player != null) + " enemies=" + Enemy.All.Count); errors++; return; }
             PlayerController p = gm.Player;
+            Transform frameArt = p.transform.Find("Visual/FrameArt");
+            SpriteRenderer frameSprite = frameArt != null ? frameArt.GetComponent<SpriteRenderer>() : null;
+            Debug.Log("[SMOKE] frame_art=" + (frameSprite != null) + " sprite=" + (frameSprite != null && frameSprite.sprite != null));
 
             GameObject floor = GameObject.Find("Floor");
             float minX = 0f, maxX = 0f;
@@ -82,12 +85,15 @@ public static class SmokeTest
             p.transform.position = target.transform.position + new Vector3(2f, 0.2f, 0f);
             float before = target.Health;
 
-            // Excalibur is melee: primary attack must be a sword slash, not a projectile
+            // Both slash and shoot are available on every frame.
             Vector3 slashDir = (target.transform.position - p.transform.position).normalized;
             var aimField0 = typeof(PlayerController).GetField("<AimDirection>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic);
             if (aimField0 != null) aimField0.SetValue(p, slashDir);
+            Call(p, "MeleeSlash", slashDir);
+            Debug.Log("[SMOKE] melee_slash enemy_hp_before=" + before + " after=" + (target != null ? target.Health : -1f));
+            int projectilesBeforeShot = Projectile.All.Count;
             Call(p, "Shoot", slashDir);
-            Debug.Log("[SMOKE] melee_slash enemy_hp_before=" + before + " after=" + (target != null ? target.Health : -1f) + " projectiles=" + Projectile.All.Count);
+            Debug.Log("[SMOKE] shoot projectiles_before=" + projectilesBeforeShot + " after=" + Projectile.All.Count);
 
             Transform leg = p.transform.Find("Visual/Legs/LegL");
             Vector3 legBefore = leg != null ? leg.localPosition : Vector3.zero;

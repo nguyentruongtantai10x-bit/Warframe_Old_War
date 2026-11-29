@@ -62,6 +62,8 @@ The whole game is built at runtime from one scene object (`GameBootstrap`), so n
 - Three visually distinct Warframes built from runtime sprites.
 - Procedural animation rig for all frames: run cycle, body bob, movement lean, air pose, hit flash, cast glow.
 - Frame-specific motion: Excalibur blade arc, Mesa tail wag and dual-gun recoil, Wisp hover with swaying cloth panels.
+- Real 2D art imported from the supplied concept panels: `Assets/Resources/FrameArt/` holds 5 sliced frames per state (idle, run left/right, first jump, double jump, dash, slash, shoot) for all 3 frames. Backgrounds removed to true alpha using the clean Excalibur panel as the reference. `frame_art=True sprite=True` in smoke test.
+- All three frames can both shoot (`LMB`) and slash (`RMB`), with per-frame shot colors.
 
 ### Phase 3 — Combat: COMPLETE
 - Weapon fire with per-character fire rate, damage, projectile speed.

@@ -17,11 +17,30 @@ public class PlayerController : MonoBehaviour
     Transform ribbonL;
     Transform ribbonR;
     Transform tailPivot;
+    Transform skirtL;
+    Transform skirtR;
+    Transform armL;
+    Transform armR;
+    Transform cape;
+    SpriteRenderer muzzleFlash;
+    SpriteRenderer slashArc;
+    float muzzleTimer;
     SpriteRenderer castGlow;
+    SpriteRenderer frameSprite;
+    bool usingFrameArt;
+    Sprite[] artIdle;
+    Sprite[] artRunRight;
+    Sprite[] artRunLeft;
+    Sprite[] artJump1;
+    Sprite[] artDouble;
+    Sprite[] artDash;
+    Sprite[] artSlash;
+    Sprite[] artShoot;
     Vector2 pivotBase;
     float animTime;
     float aimAngle;
     float slashTimer;
+    float meleeTimer;
     float slashSide = 1f;
     float recoilTimer;
     float castTimer;
@@ -80,13 +99,23 @@ public class PlayerController : MonoBehaviour
         root.transform.SetParent(transform, false);
         visualRoot = root.transform;
 
-        SpriteUtil.Round(visualRoot, "Glow", new Vector2(0f, 0.75f), 1.9f, new Color(main.r, main.g, main.b, 0.16f), 8);
+        SpriteUtil.Shape(visualRoot, "Glow", new Vector2(0f, 0.8f), new Vector2(2.6f, 2.6f),
+            SpriteUtil.SoftCircle, new Color(main.r, main.g, main.b, 0.22f), 8);
+
+        var capeColor = Stats.id == CharacterId.WispPrime ? new Color(0.62f, 0.38f, 0.92f, 0.75f)
+            : Stats.id == CharacterId.ExcaliburPrime ? new Color(0.88f, 0.90f, 0.86f, 0.88f)
+            : new Color(0.16f, 0.14f, 0.18f, 0.9f);
+        cape = SpriteUtil.Shape(visualRoot, "Cape", new Vector2(-0.28f, 0.62f), new Vector2(1.35f, 1.7f),
+            SpriteUtil.Diamond, capeColor, 7, -14f).transform;
 
         var legs = new GameObject("Legs");
         legs.transform.SetParent(visualRoot, false);
         legs.transform.localPosition = new Vector3(0f, 0.55f, 0f);
         legL = SpriteUtil.Rect(legs.transform, "LegL", new Vector2(-0.13f, -0.25f), new Vector2(0.2f, 0.55f), dark, 10).transform;
         legR = SpriteUtil.Rect(legs.transform, "LegR", new Vector2(0.13f, -0.25f), new Vector2(0.2f, 0.55f), dark, 10).transform;
+
+        armL = SpriteUtil.Rect(visualRoot, "ArmL", new Vector2(-0.34f, 0.85f), new Vector2(0.18f, 0.5f), main, 12).transform;
+        armR = SpriteUtil.Rect(visualRoot, "ArmR", new Vector2(0.34f, 0.85f), new Vector2(0.18f, 0.5f), main, 12).transform;
 
         SpriteUtil.Rect(visualRoot, "Torso", new Vector2(0f, 0.8f), new Vector2(0.56f, 0.6f), main, 11);
         castGlow = SpriteUtil.Round(visualRoot, "CastGlow", new Vector2(0f, 0.85f), 2.2f, new Color(0.45f, 0.9f, 1f, 0f), 9);
@@ -136,8 +165,8 @@ public class PlayerController : MonoBehaviour
             var earR = SpriteUtil.Rect(visualRoot, "EarR", new Vector2(0.26f, 1.82f), new Vector2(0.16f, 0.3f), new Color(0.8f, 0.8f, 0.86f), 17);
             earR.transform.localRotation = Quaternion.Euler(0f, 0f, -18f);
 
-            SpriteUtil.Rect(visualRoot, "SkirtL", new Vector2(-0.3f, 0.42f), new Vector2(0.2f, 0.9f), hat, 8);
-            SpriteUtil.Rect(visualRoot, "SkirtR", new Vector2(0.3f, 0.42f), new Vector2(0.2f, 0.9f), hat, 8);
+            skirtL = SpriteUtil.Rect(visualRoot, "SkirtL", new Vector2(-0.3f, 0.42f), new Vector2(0.2f, 0.9f), hat, 8).transform;
+            skirtR = SpriteUtil.Rect(visualRoot, "SkirtR", new Vector2(0.3f, 0.42f), new Vector2(0.2f, 0.9f), hat, 8).transform;
             SpriteUtil.Rect(visualRoot, "SkirtTrim", new Vector2(0f, 0.28f), new Vector2(0.72f, 0.05f), accent, 9);
 
             var t = new GameObject("TailPivot");
@@ -177,10 +206,41 @@ public class PlayerController : MonoBehaviour
                 SpriteUtil.Rect(gunPivot, "GunGlow2", new Vector2(0.72f, -0.17f), new Vector2(0.1f, 0.09f), accent, 16);
             }
         }
+
+        slashArc = SpriteUtil.Shape(gunPivot, "SlashArc", new Vector2(1.0f, 0f), new Vector2(2.4f, 2.4f),
+            SpriteUtil.Slash, new Color(0.6f, 0.96f, 1f, 0f), 17);
+        muzzleFlash = SpriteUtil.Shape(gunPivot, "MuzzleFlash", new Vector2(1.0f, 0f), new Vector2(0.7f, 0.7f),
+            SpriteUtil.SoftCircle, new Color(1f, 0.85f, 0.45f, 0f), 18);
+
+        ApplyFrameArt();
+    }
+
+    void ApplyFrameArt()
+    {
+        artIdle = FrameArtLibrary.Get(Stats.id, "idle");
+        artRunRight = FrameArtLibrary.Get(Stats.id, "run_right");
+        artRunLeft = FrameArtLibrary.Get(Stats.id, "run_left");
+        artJump1 = FrameArtLibrary.Get(Stats.id, "jump_first");
+        artDouble = FrameArtLibrary.Get(Stats.id, "double_jump");
+        artDash = FrameArtLibrary.Get(Stats.id, "dash");
+        artSlash = FrameArtLibrary.Get(Stats.id, "slash");
+        artShoot = FrameArtLibrary.Get(Stats.id, "shoot");
+        if (artIdle == null || artRunRight == null || artRunLeft == null || artSlash == null || artShoot == null) return;
+
+        for (int i = visualRoot.childCount - 1; i >= 0; i--)
+            visualRoot.GetChild(i).gameObject.SetActive(false);
+
+        var go = new GameObject("FrameArt");
+        go.transform.SetParent(visualRoot, false);
+        frameSprite = go.AddComponent<SpriteRenderer>();
+        frameSprite.sortingOrder = 30;
+        frameSprite.sprite = artIdle[0];
+        usingFrameArt = true;
     }
 
     void Update()
     {
+        if (dead) return;
         if (GameManager.Instance == null || GameManager.Instance.State != GameState.Playing) return;
 
         float dt = Time.deltaTime;
@@ -215,6 +275,7 @@ public class PlayerController : MonoBehaviour
         if (shieldBuff > 0f) shieldBuff -= dt;
         if (dashCooldown > 0f) dashCooldown -= dt;
         if (dashTimer > 0f) dashTimer -= dt;
+        if (meleeTimer > 0f) meleeTimer -= dt;
 
         // Dash
         if (kb.leftShiftKey.wasPressedThisFrame && dashCooldown <= 0f)
@@ -242,6 +303,11 @@ public class PlayerController : MonoBehaviour
             fireTimer = Stats.fireInterval;
             Shoot(AimDirection);
         }
+        if (mouse.rightButton.wasPressedThisFrame && meleeTimer <= 0f && slashTimer <= 0f)
+        {
+            meleeTimer = 0.45f;
+            MeleeSlash(AimDirection);
+        }
 
         if (kb.qKey.wasPressedThisFrame) Ability1();
         if (kb.eKey.wasPressedThisFrame) Ability2();
@@ -258,10 +324,12 @@ public class PlayerController : MonoBehaviour
         if (slashTimer > 0f) slashTimer -= dt;
         if (recoilTimer > 0f) recoilTimer -= dt;
         if (castTimer > 0f) castTimer -= dt;
+        if (muzzleTimer > 0f) muzzleTimer -= dt;
 
         float hs = Mathf.Abs(rb.linearVelocity.x);
         bool moving = grounded && (Mathf.Abs(ix) > 0.01f || hs > 0.6f);
         animTime += dt * (moving ? 9f + hs * 0.5f : 2.6f);
+        if (usingFrameArt) AnimateFrameArt(grounded, moving);
 
         float bob;
         float lean;
@@ -289,6 +357,19 @@ public class PlayerController : MonoBehaviour
         if (legL != null) legL.localPosition = new Vector3(-0.13f + stride, -0.25f + lift, 0f);
         if (legR != null) legR.localPosition = new Vector3(0.13f - stride, -0.25f + lift, 0f);
 
+        // Arms counter-swing with legs; casting raises both arms.
+        float armSwing = moving ? Mathf.Sin(animTime + Mathf.PI) * 18f : 0f;
+        float castLift = castTimer > 0f ? -45f * Mathf.Clamp01(castTimer / 0.5f) : 0f;
+        if (armL != null) armL.localRotation = Quaternion.Euler(0f, 0f, armSwing + castLift);
+        if (armR != null) armR.localRotation = Quaternion.Euler(0f, 0f, -armSwing + castLift);
+        if (cape != null)
+        {
+            cape.localRotation = Quaternion.Euler(0f, 0f, -14f + Mathf.Sin(animTime * 0.8f) * 8f
+                + Mathf.Clamp(-rb.linearVelocity.x * 0.7f, -12f, 12f));
+            float stretch = dashTimer > 0f ? 1.3f : 0f;
+            cape.localScale = new Vector3(1.35f + stretch, 1.7f - stretch * 0.25f, 1f);
+        }
+
         // Wisp hovers: no foot contact, legs tuck, cloth panels sway.
         if (Stats.id == CharacterId.WispPrime)
         {
@@ -301,6 +382,12 @@ public class PlayerController : MonoBehaviour
             float sway = Mathf.Sin(Time.time * 2.4f) * 9f;
             if (ribbonL != null) ribbonL.localRotation = Quaternion.Euler(0f, 0f, 10f + sway);
             if (ribbonR != null) ribbonR.localRotation = Quaternion.Euler(0f, 0f, -10f - sway);
+
+            // Dash stretches the ribbons into long energy streaks.
+            float streak = dashTimer > 0f ? 1.4f : 0f;
+            if (ribbonL != null) ribbonL.localScale = new Vector3(0.16f + streak, 1.15f + streak * 0.4f, 1f);
+            if (ribbonR != null) ribbonR.localScale = new Vector3(0.16f + streak, 1.15f + streak * 0.4f, 1f);
+            if (castGlow != null) castGlow.color = new Color(0.72f, 0.38f, 1f, castGlow.color.a);
         }
 
         // Mesa tail lags behind movement.
@@ -309,6 +396,24 @@ public class PlayerController : MonoBehaviour
             float lag = Mathf.Clamp(-rb.linearVelocity.x * 1.6f, -18f, 18f);
             float wag = Mathf.Sin(Time.time * 3.2f) * 7f;
             tailPivot.localRotation = Quaternion.Euler(0f, 0f, lag + wag);
+        }
+
+        // Mesa coat swings with the run and stretches into a gold streak on dash.
+        if (Stats.id == CharacterId.MesaPrime)
+        {
+            float coat = Mathf.Sin(animTime * 1.1f) * 10f + Mathf.Clamp(-rb.linearVelocity.x * 0.9f, -16f, 16f);
+            float stretch = dashTimer > 0f ? 1.2f : 0f;
+            if (skirtL != null)
+            {
+                skirtL.localRotation = Quaternion.Euler(0f, 0f, 8f + coat);
+                skirtL.localScale = new Vector3(0.2f + stretch, 0.9f - stretch * 0.2f, 1f);
+            }
+            if (skirtR != null)
+            {
+                skirtR.localRotation = Quaternion.Euler(0f, 0f, -8f - coat);
+                skirtR.localScale = new Vector3(0.2f + stretch, 0.9f - stretch * 0.2f, 1f);
+            }
+            if (castGlow != null) castGlow.color = new Color(1f, 0.72f, 0.28f, castGlow.color.a);
         }
 
         // Blade swing for melee frames, barrel kick for gun frames.
@@ -333,6 +438,25 @@ public class PlayerController : MonoBehaviour
             gunPivot.rotation = Quaternion.Euler(0f, 0f, aimAngle + offset);
         }
 
+        // Attack VFX follows the swing and the muzzle.
+        if (slashArc != null)
+        {
+            Color c = Stats.id == CharacterId.WispPrime ? new Color(0.72f, 0.38f, 1f)
+                : Stats.id == CharacterId.MesaPrime ? new Color(1f, 0.72f, 0.3f)
+                : new Color(0.45f, 0.95f, 1f);
+            c.a = slashTimer > 0f ? Mathf.Clamp01(slashTimer / 0.22f) * 0.85f : 0f;
+            slashArc.color = c;
+            slashArc.transform.localRotation = Quaternion.Euler(0f, 0f, slashTimer > 0f ? -40f : 0f);
+        }
+        if (muzzleFlash != null)
+        {
+            Color c = Stats.id == CharacterId.WispPrime ? new Color(0.78f, 0.42f, 1f)
+                : Stats.id == CharacterId.MesaPrime ? new Color(1f, 0.78f, 0.35f)
+                : new Color(1f, 0.9f, 0.5f);
+            c.a = muzzleTimer > 0f ? Mathf.Clamp01(muzzleTimer / 0.12f) * 0.9f : 0f;
+            muzzleFlash.color = c;
+        }
+
         // Ability charge glow pulse.
         if (castGlow != null)
         {
@@ -343,6 +467,50 @@ public class PlayerController : MonoBehaviour
             float s = 2.2f + (castTimer > 0f ? Mathf.Sin(Time.time * 30f) * 0.25f : 0f);
             castGlow.transform.localScale = new Vector3(s, s, 1f);
         }
+    }
+
+    void AnimateFrameArt(bool grounded, bool moving)
+    {
+        if (frameSprite == null) return;
+
+        Sprite[] set;
+        int frame;
+        if (slashTimer > 0f && artSlash != null)
+        {
+            set = artSlash;
+            frame = Mathf.Clamp((int)((1f - Mathf.Clamp01(slashTimer / 0.22f)) * 5f), 0, 4);
+        }
+        else if (muzzleTimer > 0f && artShoot != null)
+        {
+            set = artShoot;
+            frame = Mathf.Clamp((int)((1f - Mathf.Clamp01(muzzleTimer / 0.12f)) * 5f), 0, 4);
+        }
+        else if (dashTimer > 0f && artDash != null)
+        {
+            set = artDash;
+            frame = Mathf.Clamp((int)(Time.time * 30f) % 5, 0, 4);
+        }
+        else if (!grounded)
+        {
+            set = jumpsLeft < 2 && artDouble != null ? artDouble : artJump1;
+            frame = Mathf.Clamp((int)(Time.time * 8f) % 5, 0, 4);
+        }
+        else if (moving)
+        {
+            set = rb.linearVelocity.x >= 0f ? artRunRight : artRunLeft;
+            frame = Mathf.Clamp((int)(animTime * 0.7f) % 5, 0, 4);
+        }
+        else
+        {
+            set = artIdle;
+            frame = Mathf.Clamp((int)(animTime * 0.35f) % 5, 0, 4);
+        }
+
+        if (set == null) return;
+        frameSprite.sprite = set[frame];
+        float flip = set == artRunLeft ? 1f : (AimDirection.x < 0f ? -1f : 1f);
+        frameSprite.transform.localScale = new Vector3(flip, 1f, 1f);
+        frameSprite.transform.localPosition = new Vector2(0f, set[frame].rect.height / Mathf.Max(1f, set[frame].pixelsPerUnit) * 0.5f);
     }
 
     bool IsGrounded()
@@ -388,14 +556,13 @@ public class PlayerController : MonoBehaviour
     void Shoot(Vector3 direction)
     {
         if (direction.sqrMagnitude < 0.01f) direction = Vector3.right;
-        if (Stats.meleePrimary)
-        {
-            MeleeSlash(direction);
-            return;
-        }
         Vector3 muzzle = transform.position + Vector3.up * 0.85f + direction.normalized * 0.85f;
-        Projectile.Spawn(muzzle, direction, Stats.projectileSpeed, Stats.damage, true, new Color(0.35f, 0.95f, 1f), 0.14f, 0f, false);
+        Color shotColor = Stats.id == CharacterId.WispPrime ? new Color(0.72f, 0.42f, 1f)
+            : Stats.id == CharacterId.MesaPrime ? new Color(1f, 0.72f, 0.3f)
+            : new Color(1f, 0.88f, 0.45f);
+        Projectile.Spawn(muzzle, direction, Stats.projectileSpeed, Stats.damage, true, shotColor, 0.14f, 0f, false);
         recoilTimer = 0.12f;
+        muzzleTimer = 0.12f;
     }
 
     void MeleeSlash(Vector3 direction)
@@ -529,9 +696,26 @@ public class PlayerController : MonoBehaviour
             Health = 0f;
             dead = true;
             Effect.Burst(transform.position + Vector3.up * 0.8f, Stats.color);
+            StartCoroutine(DeathRoutine());
             if (GameManager.Instance != null) GameManager.Instance.OnPlayerDeath();
-            Destroy(gameObject);
         }
+    }
+
+    IEnumerator DeathRoutine()
+    {
+        float t = 0f;
+        float side = AimDirection.x >= 0f ? 1f : -1f;
+        Vector3 start = visualRoot != null ? visualRoot.localScale : Vector3.one;
+        while (t < 0.7f && visualRoot != null)
+        {
+            t += Time.unscaledDeltaTime;
+            float k = Mathf.Clamp01(t / 0.7f);
+            visualRoot.localRotation = Quaternion.Euler(0f, 0f, side * 85f * k);
+            visualRoot.localPosition = new Vector3(0f, -0.5f * k, 0f);
+            visualRoot.localScale = Vector3.Lerp(start, Vector3.zero, k * k);
+            yield return null;
+        }
+        Destroy(gameObject);
     }
 
     public void Heal(float amount)

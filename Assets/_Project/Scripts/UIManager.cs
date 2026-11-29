@@ -197,7 +197,7 @@ public class UIManager : MonoBehaviour
         ability2Text = Label(hud.transform, "Ability2", "E  ABILITY", 22, Color.white, TextAnchor.MiddleCenter,
             new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(200f, 100f), new Vector2(360f, 90f));
 
-        var hint = Label(hud.transform, "Hint", "A / D move   SPACE jump (double)   SHIFT dash   LMB fire   Q / E abilities   ESC pause", 18,
+        var hint = Label(hud.transform, "Hint", "A / D move   SPACE jump (double)   SHIFT dash   LMB shoot   RMB slash   Q / E abilities   ESC pause", 18,
             new Color(0.75f, 0.8f, 0.85f, 0.9f), TextAnchor.LowerLeft,
             new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(30f, 24f), new Vector2(1200f, 30f));
         hint.horizontalOverflow = HorizontalWrapMode.Overflow;
