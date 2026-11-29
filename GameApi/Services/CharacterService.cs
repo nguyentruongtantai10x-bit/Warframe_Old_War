@@ -14,6 +14,33 @@ public class CharacterService
         this.db = db;
     }
 
+    public async Task<List<CharacterResponse>> GetMineAsync(int accountId)
+    {
+        return await db.Characters
+            .Where(x => x.AccountId == accountId)
+            .OrderBy(x => x.Id)
+            .Select(x => new CharacterResponse
+            {
+                Id = x.Id,
+                Name = x.Name,
+                Class = x.Class,
+                Level = x.Level,
+                Hp = x.Hp,
+                AccountId = x.AccountId
+            })
+            .ToListAsync();
+    }
+
+    public async Task<bool> DeleteAsync(int accountId, int id)
+    {
+        var character = await db.Characters.FirstOrDefaultAsync(x => x.Id == id);
+        if (character == null || character.AccountId != accountId) return false;
+
+        db.Characters.Remove(character);
+        await db.SaveChangesAsync();
+        return true;
+    }
+
     public async Task<CharacterResponse> CreateAsync(int accountId, CreateCharacterRequest request)
     {
         var character = new Character

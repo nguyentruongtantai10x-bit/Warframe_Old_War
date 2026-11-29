@@ -6,7 +6,10 @@ $user1 = "sv01_$suffix"
 $user2 = "sv02_$suffix"
 
 function Invoke-Api {
-    param([string]$Method, [string]$Path, [string]$Body, [string]$Token)
+    param([string]$Method, [string]$Path, [string]$Body, [string]$Token, [hashtable]$Headers = @{})
+    $requestHeaders = @{}
+    if ($Token) { $requestHeaders.Authorization = "Bearer $Token" }
+    foreach ($key in $Headers.Keys) { $requestHeaders[$key] = $Headers[$key] }
     $params = @{
         Uri = $BaseUrl + $Path
         Method = $Method
@@ -15,18 +18,18 @@ function Invoke-Api {
         TimeoutSec = 30
     }
     if ($Body) { $params.Body = $Body }
-    if ($Token) { $params.Headers = @{ Authorization = "Bearer $Token" } }
+    if ($requestHeaders.Count -gt 0) { $params.Headers = $requestHeaders }
     try {
         $response = Invoke-WebRequest @params
-        return @{ Code = [int]$response.StatusCode; Body = $response.Content }
+        return @{ Code = [int]$response.StatusCode; Body = $response.Content; Headers = $response.Headers }
     } catch {
         $response = $_.Exception.Response
-        if ($null -eq $response) { return @{ Code = 0; Body = $_.Exception.Message } }
+        if ($null -eq $response) { return @{ Code = 0; Body = $_.Exception.Message; Headers = @{} } }
         $code = [int]$response.StatusCode
         $reader = New-Object System.IO.StreamReader($response.GetResponseStream())
         $text = $reader.ReadToEnd()
         $reader.Close()
-        return @{ Code = $code; Body = $text }
+        return @{ Code = $code; Body = $text; Headers = $response.Headers }
     }
 }
 
@@ -106,6 +109,48 @@ if (Test-Path $mysql) {
     if ([string]$rowCount -ge "1") { Write-Output "PASS DB02 character updated" }
     else { Write-Output "FAIL DB02 character row check ($rowCount)"; $errorCount++ }
 }
+
+Write-Output "-- Lab 5: GET, DELETE, CORS --"
+
+$r = Invoke-Api "GET" "/api/characters" "" ""
+Check "TC-A01" "GET without token" $r 401
+
+$r = Invoke-Api "GET" "/api/characters" "" $token1
+Check "TC-A02" "GET own characters" $r 200
+$idsA = @()
+if ($r.Body) { try { $idsA = @($r.Body | ConvertFrom-Json | ForEach-Object { $_.id }) } catch {} }
+if ($idsA -contains $charId) { Write-Output "PASS TC-A02 own id present" }
+else { Write-Output "FAIL TC-A02 own id missing"; $script:errorCount++ }
+
+$r = Invoke-Api "GET" "/api/characters" "" $token2
+Check "TC-A03" "GET other account" $r 200
+$idsB = @()
+if ($r.Body) { try { $idsB = @($r.Body | ConvertFrom-Json | ForEach-Object { $_.id }) } catch {} }
+if ($idsB -notcontains $charId) { Write-Output "PASS TC-A03 no foreign id" }
+else { Write-Output "FAIL TC-A03 foreign id leaked"; $script:errorCount++ }
+
+$r = Invoke-Api "DELETE" "/api/characters/$otherCharId" "" $token1
+Check "TC-A04" "delete other account" $r 404
+
+$r = Invoke-Api "DELETE" "/api/characters/$charId" "" $token1
+Check "TC-A05" "delete own character" $r 204
+
+$r = Invoke-Api "DELETE" "/api/characters/$charId" "" $token1
+Check "TC-A06" "delete same id again" $r 404
+
+$r = Invoke-Api "GET" "/api/characters" "" $token1
+Check "TC-A07" "GET after delete" $r 200
+$idsAfter = @()
+if ($r.Body) { try { $idsAfter = @($r.Body | ConvertFrom-Json | ForEach-Object { $_.id }) } catch {} }
+if ($idsAfter -notcontains $charId) { Write-Output "PASS TC-A07 deleted id gone" }
+else { Write-Output "FAIL TC-A07 deleted id still present"; $script:errorCount++ }
+
+$preflight = @{ Origin = "http://localhost:3000"; "Access-Control-Request-Method" = "GET"; "Access-Control-Request-Headers" = "authorization,content-type" }
+$r = Invoke-Api "OPTIONS" "/api/characters" "" "" $preflight
+$allowOrigin = ""
+if ($null -ne $r.Headers) { $allowOrigin = [string]$r.Headers["Access-Control-Allow-Origin"] }
+if (($r.Code -eq 200 -or $r.Code -eq 204) -and $allowOrigin -eq "http://localhost:3000") { Write-Output "PASS TC-CORS preflight ($($r.Code))" }
+else { Write-Output "FAIL TC-CORS preflight code=$($r.Code) allowOrigin='$allowOrigin'"; $script:errorCount++ }
 
 Write-Output "== RESULT errors=$errorCount =="
 if ($errorCount -gt 0) { exit 1 }

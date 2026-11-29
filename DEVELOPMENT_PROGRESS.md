@@ -79,6 +79,7 @@ The whole game is built at runtime from one scene object (`GameBootstrap`), so n
 - Wide combat arena: walls at both ends, 11 raised platforms (up to 8.2 units above the floor), cover crates, lane markers.
 - Enemies spawn across the full width (12 to 43 units from center) and walk toward the player.
 - Mission objective: clear 3 waves.
+- Backend Lab 5: `GET /api/characters`, `DELETE /api/characters/{id}`, CORS cho web Next.js riêng (`feGame`) — tách bạch Back-End/Front-End.
 
 ### Phase 5 — Characters and UI: COMPLETE
 - Character selection screen with stats, weapon and ability names.

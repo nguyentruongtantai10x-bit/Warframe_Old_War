@@ -22,16 +22,20 @@ API tự chạy migration lúc khởi động. MySQL local đã có database `ga
 
 Đổi user/password nếu MySQL máy bạn khác.
 
-## 4 API
+## 6 API (ASM1 + Lab 5)
 
 | Method | Path | Token | Kết quả |
 |---|---|---|---|
 | POST | `/api/auth/register` | Không | 201 `id`, `username`; 409 nếu trùng |
 | POST | `/api/auth/login` | Không | 200 `token`, `username`; 401 nếu sai |
+| GET | `/api/characters` | Có | 200; mảng nhân vật của chủ token, có thể `[]` |
 | POST | `/api/characters` | Có | 201, level 1, hp 100 |
-| PUT | `/api/characters/{id}` | Có | 200; 404 nếu nhân vật không phải của bạn |
+| PUT | `/api/characters/{id}` | Có | 200; 404 nếu không phải của bạn |
+| DELETE | `/api/characters/{id}` | Có | 204 không body; 404 nếu không phải của bạn |
 
-Trong Swagger: bấm **Authorize**, dán **chỉ chuỗi token** (không gõ `Bearer`), rồi thử 2 API Characters.
+CORS: chỉ cho đúng `http://localhost:3000`, policy `fe`, `UseCors` đứng trước `UseAuthentication`. Web FE sẽ nằm riêng ở thư mục `feGame` cạnh `GameApi`.
+
+Trong Swagger: bấm **Authorize**, dán **chỉ chuỗi token** (không gõ `Bearer`), rồi thử 4 API Characters.
 
 ## Kiểm thử
 
@@ -58,6 +62,17 @@ PASS SETUP register second user (201)
 PASS TC12 cannot edit other user (404)
 PASS DB01 password hashed
 PASS DB02 character updated
+PASS TC-A01 GET without token (401)
+PASS TC-A02 GET own characters (200)
+PASS TC-A02 own id present
+PASS TC-A03 GET other account (200)
+PASS TC-A03 no foreign id
+PASS TC-A04 delete other account (404)
+PASS TC-A05 delete own character (204)
+PASS TC-A06 delete same id again (404)
+PASS TC-A07 GET after delete (200)
+PASS TC-A07 deleted id gone
+PASS TC-CORS preflight (204)
 == RESULT errors=0 ==
 ```
 

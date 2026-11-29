@@ -85,6 +85,27 @@ Test harness: `Assets/_Project/Editor/SmokeTest.cs`.
 
 All three share the procedural rig: body bob, movement lean, hit flash, death debris.
 
+## Lab 5 backend extension (GET, DELETE, CORS)
+
+RED before implementation: `405` on GET/DELETE, `allowOrigin=''`. GREEN after:
+
+```
+PASS TC-A01 GET without token (401)
+PASS TC-A02 GET own characters (200)
+PASS TC-A02 own id present
+PASS TC-A03 GET other account (200)
+PASS TC-A03 no foreign id
+PASS TC-A04 delete other account (404)
+PASS TC-A05 delete own character (204)
+PASS TC-A06 delete same id again (404)
+PASS TC-A07 GET after delete (200)
+PASS TC-A07 deleted id gone
+PASS TC-CORS preflight (204)
+== RESULT errors=0 ==
+```
+
+No new migration: schema unchanged. CORS policy `fe` allows only `http://localhost:3000` and runs before authentication.
+
 ## Unity Login Scene (added after ASM1 API)
 
 Batch-mode Play Mode test `Assets/_Project/Editor/LoginSmokeTest.cs` against the running API:
